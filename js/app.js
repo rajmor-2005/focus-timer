@@ -7,7 +7,8 @@ import { sanitizeSettings, fillForm, readForm } from './settings.js';
 import { load, save } from './storage.js';
 import { sanitizeStats, recordFocusSession, getDay, lastDays, toMinutes } from './stats.js';
 import {
-  renderTimer, renderSound, renderToday, renderWeek, celebrate, announce, closeOnBackdropClick, MODE_LABELS,
+  renderTimer, renderSound, renderToday, renderWeek, celebrate, announce, closeOnBackdropClick,
+  applyTheme, onSystemThemeChange, MODE_LABELS,
 } from './ui.js';
 import { unlockAudio, playChime, playTick } from './audio.js';
 import { notificationPermission, requestNotificationPermission, showNotification } from './notifications.js';
@@ -143,6 +144,7 @@ function applySettings(next) {
   else render();
 
   renderSound(settings);
+  applyTheme(settings.theme);
   if (settings.sound) unlockAudio();
   // Switching notifications on is a clear "yes", so it's a polite moment to ask.
   if (turnedOnNotifications) requestNotificationPermission().then(renderNotificationHint);
@@ -277,10 +279,14 @@ document.addEventListener('visibilitychange', () => {
 // Midnight rollover while the page sits open: re-check "today" every minute.
 setInterval(renderStats, 60_000);
 
+onSystemThemeChange(() => applyTheme(settings.theme));
+
 // --- Start up ------------------------------------------------------------
 
+applyTheme(settings.theme);
 renderSound(settings);
 renderStats();
+fillForm(settingsForm, settings); // the form always mirrors the settings, so closing it can never save blanks
 if (T.isFinished(timer, Date.now())) {
   completeSession({ quiet: true }); // it ended while the page was closed
 } else {

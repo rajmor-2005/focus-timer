@@ -6,7 +6,22 @@
   <title>Focus — Pomodoro Timer</title>
   <meta name="description" content="Focus is a calm, minimal Pomodoro timer. Work in focused sessions, take real breaks and track your week. Works offline.">
   <meta name="theme-color" content="#141113">
+  <meta name="color-scheme" content="dark light">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+
+  <!-- Runs before anything is drawn, so a light-theme user (or a refresh during a
+       break) never sees a flash of the wrong colors. Plain script, no modules. -->
+  <script>
+    try {
+      var root = document.documentElement;
+      var saved = JSON.parse(localStorage.getItem('focus-timer:settings') || '{}') || {};
+      var timer = JSON.parse(localStorage.getItem('focus-timer:timer') || '{}') || {};
+      var light = saved.theme === 'light' ||
+        (saved.theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+      root.dataset.theme = light ? 'light' : 'dark';
+      if (['focus', 'short', 'long'].indexOf(timer.mode) !== -1) root.dataset.mode = timer.mode;
+    } catch (e) { /* storage blocked: keep the defaults */ }
+  </script>
 
   <!-- Fonts. "preconnect" opens the connection to Google early so the text appears sooner.
        display=swap shows a fallback font right away instead of invisible text. -->
@@ -183,6 +198,16 @@
         </div>
         <label class="row">Notifications <input class="switch" name="notifications" type="checkbox" role="switch" aria-describedby="notify-hint"></label>
         <p id="notify-hint" class="hint" hidden></p>
+      </fieldset>
+
+      <!-- Real radio buttons (arrow keys work), styled as a segmented control. -->
+      <fieldset class="settings-group">
+        <legend>Theme</legend>
+        <div class="segmented">
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="system"><span>System</span></label>
+        </div>
       </fieldset>
 
       <button type="submit" class="btn btn-primary btn-block">Done</button>

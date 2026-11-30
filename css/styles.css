@@ -92,6 +92,43 @@
 }
 
 
+/* Light theme. Same variable names, lighter values. Accents are darker than
+   in the dark theme so white text on them still passes WCAG AA contrast (4.5:1). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --text: #1e1b1a;
+  --text-muted: #5e5753;
+  --surface: rgb(0 0 0 / 0.04);
+  --surface-strong: rgb(0 0 0 / 0.08);
+  --border: rgb(0 0 0 / 0.1);
+  --panel: rgb(255 255 255 / 0.86);
+  --scrim: rgb(30 20 15 / 0.3);
+  --shadow: 0 24px 60px -16px rgb(60 40 30 / 0.3);
+
+  --bg: #fbf6f2;
+  --accent: #c8442a;
+  --accent-ink: #ffffff;
+  --glow-1: #ff8a66;
+  --glow-2: #ffb38f;
+}
+
+:root[data-theme="light"][data-mode="short"] {
+  --bg: #f1f8f6;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --glow-1: #34d1b0;
+  --glow-2: #6cc3e8;
+}
+
+:root[data-theme="light"][data-mode="long"] {
+  --bg: #f4f3fc;
+  --accent: #5b4bd6;
+  --accent-ink: #ffffff;
+  --glow-1: #9d8cff;
+  --glow-2: #d39af0;
+}
+
+
 /* 2. BASE ------------------------------------------------------------------ */
 
 /* border-box makes width include padding and border, which is far easier to reason about. */
@@ -318,11 +355,15 @@ svg {
 /* The timer is the hero: a big square that the progress ring will wrap. */
 .timer {
   position: relative;
-  width: min(78vw, 26rem);
+  /* As big as possible, but never wider than the phone or taller than half a short screen. */
+  width: min(78vw, 26rem); /* fallback for browsers without svh units */
+  width: min(78vw, 26rem, 52svh);
+  min-width: 13rem;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   isolation: isolate; /* keeps the glow below (z-index: -1) inside this box, above the page */
+  container-type: inline-size; /* lets the digits size themselves to this box (cqi units) */
 }
 
 /* Soft glow behind the ring. It "breathes" slowly while the timer runs. */
@@ -423,7 +464,8 @@ svg {
 .time {
   font-family: var(--font-mono);
   font-weight: 300;
-  font-size: clamp(3.5rem, 16vw, 6.25rem);
+  font-size: clamp(3.5rem, 16vw, 6.25rem); /* fallback for older browsers */
+  font-size: 23cqi; /* 23% of the ring's width: always fits inside it, even "120:00" */
   line-height: 1;
   letter-spacing: -0.03em;
   /* Every digit gets the same width, so the numbers don't wiggle as they change. */
@@ -836,6 +878,50 @@ legend + .row {
   border-color: transparent;
 }
 
+/* Theme picker: real radio inputs, hidden but still focusable, with styled labels. */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: block;
+  padding: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-med), background-color var(--dur-med);
+}
+
+.segmented input:checked + span {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .hint {
   margin: 0 0 var(--space-2);
   font-size: 0.8125rem;
@@ -882,4 +968,65 @@ kbd {
   border: 1px solid var(--border);
   border-bottom-width: 2px;
   border-radius: 0.4rem;
+}
+
+
+/* 5. ADAPTING TO THE USER -------------------------------------------------- */
+
+/* Short screens (small laptops, phones in landscape): tighten the spacing. */
+@media (max-height: 700px) {
+  .app {
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+  }
+}
+
+/* Phones held sideways: put the ring on the left and the controls on the right,
+   so everything fits without scrolling. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar {
+    padding-block: var(--space-2);
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 22rem);
+    grid-template-areas:
+      "timer modes"
+      "timer task"
+      "timer controls"
+      "timer meta";
+    align-content: center;
+    justify-content: center;
+    column-gap: var(--space-7);
+    row-gap: var(--space-3);
+    max-width: none;
+    padding-bottom: var(--space-4);
+  }
+
+  .modes { grid-area: modes; justify-self: center; }
+  .task { grid-area: task; }
+  .controls { grid-area: controls; justify-self: center; }
+  .session-meta { grid-area: meta; }
+
+  .timer {
+    grid-area: timer;
+    width: min(62svh, 40vw);
+    min-width: 0;
+  }
+}
+
+/* Some people get dizzy or distracted by motion and ask their device to reduce it.
+   We respect that: changes happen instantly and animations jump to their end.
+   (Animations are shortened rather than removed, so ones that end hidden, like
+   the celebration ring, still end hidden.) The timer works exactly the same. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+  }
 }

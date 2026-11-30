@@ -13,7 +13,13 @@ export const DEFAULT_SETTINGS = Object.freeze({
   tick: false,
   volume: 60, // 0–100
   notifications: true,
+  theme: 'dark', // 'dark' | 'light' | 'system' (follow the device)
 });
+
+// Settings that must be one of a fixed list of words.
+const CHOICES = {
+  theme: ['dark', 'light', 'system'],
+};
 
 // Allowed range for each number. Anything outside is pulled back inside.
 const NUMBER_LIMITS = {
@@ -42,6 +48,8 @@ export function sanitizeSettings(raw) {
         const [min, max] = NUMBER_LIMITS[key];
         clean[key] = Math.min(max, Math.max(min, Math.round(number)));
       }
+    } else if (key in CHOICES) {
+      if (CHOICES[key].includes(value)) clean[key] = value;
     } else if (typeof fallback === 'boolean' && typeof value === 'boolean') {
       clean[key] = value;
     }

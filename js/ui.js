@@ -30,6 +30,9 @@ const els = {
   chartEmpty: document.getElementById('chart-empty'),
 };
 
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)');
+
 let lastMode = null;
 let lastRingOffset = null;
 
@@ -101,9 +104,31 @@ export function renderTimer(timer, now, settings) {
 
   renderDots(timer, settings.longBreakInterval);
 
-  // A soft fade-in of the numbers whenever the mode changes (not on first load).
-  if (lastMode && lastMode !== timer.mode) restartAnimation(els.readout, 'is-entering');
-  lastMode = timer.mode;
+  if (lastMode !== timer.mode) {
+    // A soft fade-in of the numbers whenever the mode changes (not on first load).
+    if (lastMode) restartAnimation(els.readout, 'is-entering');
+    updateThemeColor();
+    lastMode = timer.mode;
+  }
+}
+
+/** Tint the phone's status bar / browser toolbar to match the current background. */
+function updateThemeColor() {
+  // --bg is a plain (unregistered) variable, so this gives the final color
+  // straight away, not an in-between color from the fade.
+  themeColorMeta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+}
+
+/** theme: 'dark' | 'light' | 'system'. "system" follows the device setting. */
+export function applyTheme(theme) {
+  const resolved = theme === 'system' ? (systemPrefersLight.matches ? 'light' : 'dark') : theme;
+  setData('theme', resolved);
+  updateThemeColor();
+}
+
+/** Run `callback` when the device switches between light and dark (e.g. at sunset). */
+export function onSystemThemeChange(callback) {
+  systemPrefersLight.addEventListener('change', callback);
 }
 
 /** A gentle "well done" pulse when a session finishes. */
