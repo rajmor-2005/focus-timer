@@ -91,6 +91,29 @@ test('switching back to focus after a full cycle starts a new cycle', () => {
   assert.equal(timer.durationMs, 25 * MIN);
 });
 
+test('a saved timer is restored as-is when valid (refresh during a running session)', () => {
+  const running = T.start(T.createTimer(settings), t0);
+  const restored = T.sanitizeTimer(JSON.parse(JSON.stringify(running)));
+  assert.deepEqual(restored, running);
+  assert.equal(T.getRemaining(restored, t0 + 5 * MIN), 20 * MIN);
+});
+
+test('a broken saved timer is rejected', () => {
+  const good = T.createTimer(settings);
+  const broken = [
+    null, 'text', 42, {},
+    { ...good, mode: 'pizza' },
+    { ...good, status: 'sleeping' },
+    { ...good, durationMs: 0 },
+    { ...good, remainingMs: good.durationMs + 1 },
+    { ...good, cycleCount: -1 },
+    { ...good, cycleCount: 1.5 },
+    { ...good, status: 'running', endsAt: null },
+    { ...good, status: 'paused', endsAt: t0 },
+  ];
+  for (const value of broken) assert.equal(T.sanitizeTimer(value), null, JSON.stringify(value));
+});
+
 test('formatTime shows mm:ss and rounds up', () => {
   assert.equal(T.formatTime(25 * MIN), '25:00');
   assert.equal(T.formatTime(25 * MIN - 1), '25:00');

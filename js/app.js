@@ -238,6 +238,16 @@ taskInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === 'Escape') taskInput.blur();
 });
 
+// Remember which button got focus from a mouse/touch press, so Space can tell
+// "keyboard user pressing this button" apart from "mouse user who just clicked it".
+let pointerFocusedButton = null;
+document.addEventListener('pointerdown', (event) => {
+  pointerFocusedButton = event.target.closest('button');
+});
+document.addEventListener('focusin', (event) => {
+  if (event.target !== pointerFocusedButton) pointerFocusedButton = null;
+});
+
 const SHORTCUTS = {
   ' ': toggleStart,
   r: resetTimer,
@@ -256,13 +266,18 @@ document.addEventListener('keydown', (event) => {
   // Typing in a text box should type, not trigger shortcuts.
   if (event.target.closest('input, textarea, select, [contenteditable]')) return;
 
-  const action = SHORTCUTS[event.key.toLowerCase()];
-  if (!action) return;
-  // Space on a focused button already "clicks" it. Don't do it twice.
-  if (event.key === ' ' && event.target.closest('button')) return;
+  const key = event.key.toLowerCase();
+  if (!Object.hasOwn(SHORTCUTS, key)) return;
+  // If you Tabbed to a button, Space presses THAT button (standard keyboard behaviour).
+  // After a mouse click the button keeps focus invisibly; then Space should still mean start/pause.
+  if (key === ' ' && event.target.closest('button')) {
+    if (event.target !== pointerFocusedButton) return;
+    // Drop the leftover focus, or the browser would also "press" that button when Space is released.
+    event.target.blur();
+  }
   event.preventDefault(); // e.g. stop Space from scrolling the page
   unlockAudio();
-  action();
+  SHORTCUTS[key]();
 });
 
 // Browsers only allow sound after an interaction. After a refresh with a
