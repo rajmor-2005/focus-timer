@@ -32,6 +32,9 @@
       <span>Focus</span>
     </div>
     <div class="topbar-actions">
+      <button type="button" id="stats-btn" class="btn btn-ghost" aria-label="Your stats" title="Your stats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
+      </button>
       <!-- aria-pressed="true" means "muted". Screen readers announce it as a toggle button. -->
       <button type="button" id="mute-btn" class="btn btn-ghost" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
         <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
@@ -107,6 +110,23 @@
       <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close a panel</dd></div>
     </dl>
+  </dialog>
+
+  <dialog id="stats-dialog" class="dialog" aria-labelledby="stats-title">
+    <div class="dialog-header">
+      <h2 id="stats-title">Your week</h2>
+      <button type="button" class="btn btn-ghost" data-close aria-label="Close stats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <dl class="stat-cards">
+      <div class="stat-card"><dt>Today</dt><dd><span id="stat-today-min">0</span> min</dd></div>
+      <div class="stat-card"><dt>Sessions today</dt><dd id="stat-today-sessions">0</dd></div>
+      <div class="stat-card"><dt>Last 7 days</dt><dd><span id="stat-week-min">0</span> min</dd></div>
+    </dl>
+    <!-- The chart is a plain list: each bar's height comes from a CSS variable. Screen readers get one sentence per day. -->
+    <ol id="week-chart" class="chart" aria-label="Focus minutes per day, last 7 days"></ol>
+    <p id="chart-empty" class="hint chart-empty" hidden>No focus sessions in the last 7 days yet. Finish one and it shows up here.</p>
   </dialog>
 
   <!-- Settings apply as soon as you change them. method="dialog" makes "Done" close the dialog. -->

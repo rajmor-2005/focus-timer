@@ -616,6 +616,122 @@ svg {
   letter-spacing: -0.01em;
 }
 
+/* Stats: three small cards, then the bar chart */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column-reverse; /* big number on top, label below, but the label stays first for screen readers */
+  justify-content: flex-end;      /* (reversed) = pack at the top, so numbers line up across cards */
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) clamp(var(--space-2), 3vw, var(--space-3));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.stat-card dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.stat-card dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.stat-card dd,
+.stat-card dd span {
+  font-family: var(--font-mono);
+}
+
+#stat-today-min,
+#stat-today-sessions,
+#stat-week-min {
+  font-size: clamp(1.125rem, 5vw, 1.5rem);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-value {
+  height: 1.125rem; /* fixed, so empty days line up with the others */
+  line-height: 1.125rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.chart-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 2.25rem;
+  height: 8.5rem;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 0.6rem;
+}
+
+.chart-bar {
+  width: 100%;
+  height: calc(var(--h) * 100%);
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 0.6rem;
+  transform-origin: bottom;
+  animation: grow 0.7s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 50ms);
+}
+
+.is-today .chart-bar {
+  background: var(--accent);
+}
+
+.chart-day {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.is-today .chart-day {
+  font-weight: 600;
+  color: var(--text);
+}
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+
+.chart-empty {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
 /* Settings form */
 .settings-group {
   margin: 0 0 var(--space-5);

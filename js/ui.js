@@ -22,6 +22,12 @@ const els = {
   modeButtons: document.querySelectorAll('.mode-btn'),
   muteBtn: document.getElementById('mute-btn'),
   announcer: document.getElementById('announcer'),
+  today: document.getElementById('today'),
+  todayMin: document.getElementById('stat-today-min'),
+  todaySessions: document.getElementById('stat-today-sessions'),
+  weekMin: document.getElementById('stat-week-min'),
+  chart: document.getElementById('week-chart'),
+  chartEmpty: document.getElementById('chart-empty'),
 };
 
 let lastMode = null;
@@ -103,6 +109,38 @@ export function renderTimer(timer, now, settings) {
 /** A gentle "well done" pulse when a session finishes. */
 export function celebrate() {
   restartAnimation(els.timer, 'is-celebrating');
+}
+
+/** The small line under the timer, and the numbers in the stats panel. */
+export function renderToday(sessions, minutes) {
+  setText(els.today, `Today · ${sessions} ${sessions === 1 ? 'session' : 'sessions'} · ${minutes} min focused`);
+  setText(els.todayMin, String(minutes));
+  setText(els.todaySessions, String(sessions));
+}
+
+/**
+ * The 7-day bar chart. `days` is oldest first, so the last one is today.
+ * Each bar's height is a CSS variable (--h, from 0 to 1) relative to the best day.
+ */
+export function renderWeek(days, totalMinutes) {
+  setText(els.weekMin, String(totalMinutes));
+  const best = Math.max(...days.map((day) => day.minutes));
+  els.chartEmpty.hidden = best > 0;
+
+  els.chart.replaceChildren(...days.map((day, i) => {
+    const col = document.createElement('li');
+    col.className = i === days.length - 1 ? 'chart-col is-today' : 'chart-col';
+    col.style.setProperty('--h', best ? day.minutes / best : 0);
+    col.style.setProperty('--i', i); // staggers the grow-in animation
+    const shortName = day.date.toLocaleDateString(undefined, { weekday: 'short' });
+    const fullName = day.date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    col.innerHTML = `
+      <span class="chart-value" aria-hidden="true">${day.minutes || ''}</span>
+      <span class="chart-track" aria-hidden="true"><span class="chart-bar"></span></span>
+      <span class="chart-day" aria-hidden="true">${shortName}</span>
+      <span class="visually-hidden">${fullName}: ${day.minutes} minutes, ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}</span>`;
+    return col;
+  }));
 }
 
 export function renderSound(settings) {

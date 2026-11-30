@@ -5,7 +5,10 @@
 import * as T from './timer.js';
 import { sanitizeSettings, fillForm, readForm } from './settings.js';
 import { load, save } from './storage.js';
-import { renderTimer, renderSound, celebrate, announce, closeOnBackdropClick, MODE_LABELS } from './ui.js';
+import { sanitizeStats, recordFocusSession, getDay, lastDays, toMinutes } from './stats.js';
+import {
+  renderTimer, renderSound, renderToday, renderWeek, celebrate, announce, closeOnBackdropClick, MODE_LABELS,
+} from './ui.js';
 import { unlockAudio, playChime, playTick } from './audio.js';
 import { notificationPermission, requestNotificationPermission, showNotification } from './notifications.js';
 
@@ -17,6 +20,7 @@ let settings = sanitizeSettings(load('settings', null));
 let timer = T.sanitizeTimer(load('timer', null)) ?? T.createTimer(settings);
 // A timer that hasn't started yet should use the current durations.
 if (timer.status === 'idle') timer = T.reset(timer, settings);
+let stats = sanitizeStats(load('stats', null));
 
 let tickInterval = null;
 let endTimeout = null;
@@ -78,6 +82,12 @@ function completionMessage(finishedMode, next) {
  */
 function completeSession({ quiet = false } = {}) {
   const finishedMode = timer.mode;
+  if (finishedMode === 'focus') {
+    // Credit the day the session actually ended (endsAt), even if we only notice later.
+    stats = recordFocusSession(stats, timer.endsAt, timer.durationMs);
+    save('stats', stats);
+    renderStats();
+  }
   const next = T.advance(timer, settings, { completed: true });
   const autoStart = next.mode === 'focus' ? settings.autoStartFocus : settings.autoStartBreaks;
   setTimer(autoStart && !quiet ? T.start(next, Date.now()) : next);
@@ -142,6 +152,28 @@ function applySettings(next) {
 function toggleSound() {
   applySettings({ ...settings, sound: !settings.sound });
 }
+
+// --- Stats ---------------------------------------------------------------
+
+const statsDialog = $('stats-dialog');
+
+// "Today" is worked out from the clock every time we draw, so after midnight
+// the numbers reset by themselves; nothing needs to be cleared.
+function renderStats() {
+  const now = Date.now();
+  const today = getDay(stats, now);
+  renderToday(today.sessions, toMinutes(today.focusMs));
+  if (statsDialog.open) {
+    const days = lastDays(stats, now).map((day) => ({ ...day, minutes: toMinutes(day.focusMs) }));
+    renderWeek(days, toMinutes(days.reduce((sum, day) => sum + day.focusMs, 0)));
+  }
+}
+
+$('stats-btn').addEventListener('click', () => {
+  statsDialog.showModal();
+  renderStats();
+});
+closeOnBackdropClick(statsDialog);
 
 // --- Settings panel ------------------------------------------------------
 
@@ -237,12 +269,18 @@ document.addEventListener('pointerdown', unlockAudio);
 
 // Coming back to the tab? Update right away instead of waiting for the next tick.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) tick();
+  if (document.hidden) return;
+  tick();
+  renderStats(); // maybe it's a new day now
 });
+
+// Midnight rollover while the page sits open: re-check "today" every minute.
+setInterval(renderStats, 60_000);
 
 // --- Start up ------------------------------------------------------------
 
 renderSound(settings);
+renderStats();
 if (T.isFinished(timer, Date.now())) {
   completeSession({ quiet: true }); // it ended while the page was closed
 } else {
