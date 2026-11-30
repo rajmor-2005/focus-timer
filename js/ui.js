@@ -20,6 +20,8 @@ const els = {
   dots: document.getElementById('dots'),
   startBtn: document.getElementById('start-btn'),
   modeButtons: document.querySelectorAll('.mode-btn'),
+  muteBtn: document.getElementById('mute-btn'),
+  announcer: document.getElementById('announcer'),
 };
 
 let lastMode = null;
@@ -101,4 +103,31 @@ export function renderTimer(timer, now, settings) {
 /** A gentle "well done" pulse when a session finishes. */
 export function celebrate() {
   restartAnimation(els.timer, 'is-celebrating');
+}
+
+export function renderSound(settings) {
+  setAttr(els.muteBtn, 'aria-pressed', String(!settings.sound));
+}
+
+/** Say something to screen-reader users through the aria-live region. */
+export function announce(message) {
+  // Clearing first makes sure the same sentence is read again if it repeats.
+  els.announcer.textContent = '';
+  setTimeout(() => { els.announcer.textContent = message; }, 100);
+}
+
+/**
+ * Close a <dialog> when you click the dimmed area around it.
+ * Keyboard-triggered clicks report position (0, 0), so we only treat a click
+ * as "outside" when it landed on the dialog element itself, not a child.
+ */
+export function closeOnBackdropClick(dialog) {
+  dialog.addEventListener('click', (event) => {
+    if (event.target.closest('[data-close]')) return dialog.close();
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right
+      && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (!inside) dialog.close();
+  });
 }

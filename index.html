@@ -31,6 +31,16 @@
       </svg>
       <span>Focus</span>
     </div>
+    <div class="topbar-actions">
+      <!-- aria-pressed="true" means "muted". Screen readers announce it as a toggle button. -->
+      <button type="button" id="mute-btn" class="btn btn-ghost" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <button type="button" id="help-btn" class="btn btn-ghost" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>
+      </button>
+    </div>
   </header>
 
   <main id="main" class="app">
@@ -76,6 +86,29 @@
       <p id="today" class="today">Today · 0 sessions · 0 min focused</p>
     </div>
   </main>
+
+  <!-- Native <dialog>: the browser handles Esc to close, keeps keyboard focus
+       inside while open and puts focus back afterwards. Less code, fewer bugs. -->
+  <dialog id="shortcuts-dialog" class="dialog" aria-labelledby="shortcuts-title">
+    <div class="dialog-header">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <button type="button" class="btn btn-ghost" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <dl class="shortcuts">
+      <div><dt><kbd>Space</kbd></dt><dd>Start / pause</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Reset</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Skip to next session</dd></div>
+      <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Focus / Short break / Long break</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close a panel</dd></div>
+    </dl>
+  </dialog>
+
+  <!-- Screen readers read changes to this hidden text aloud ("polite" = when they're free).
+       We only update it on mode changes and when a session ends — never every second. -->
+  <p id="announcer" class="visually-hidden" role="status" aria-live="polite"></p>
 
   <noscript><p class="noscript">Focus needs JavaScript to run the timer.</p></noscript>
 </body>

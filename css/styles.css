@@ -61,6 +61,9 @@
   --surface: rgb(255 255 255 / 0.05);
   --surface-strong: rgb(255 255 255 / 0.1);
   --border: rgb(255 255 255 / 0.1);
+  --panel: rgb(30 27 31 / 0.72);  /* translucent "glass" behind dialogs */
+  --scrim: rgb(0 0 0 / 0.45);     /* dims the page behind an open dialog */
+  --shadow: 0 24px 60px -12px rgb(0 0 0 / 0.6);
 
   /* Mode: Focus — deep warm ember on charcoal. */
   --bg: #141113;
@@ -230,6 +233,11 @@ svg {
   width: 1.5rem;
   height: 1.5rem;
   color: var(--accent);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: var(--space-1);
 }
 
 /* The main column: everything centered, with generous breathing room. */
@@ -489,6 +497,25 @@ svg {
   background: var(--surface-strong);
 }
 
+/* Quiet round icon buttons (header, dialog close). 44px = comfortable touch target. */
+.btn-ghost {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--text-muted);
+  background: transparent;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* The mute button holds two icons; show the one that matches the state. */
+#mute-btn[aria-pressed="true"] .icon-sound-on,
+#mute-btn[aria-pressed="false"] .icon-sound-off {
+  display: none;
+}
+
 .btn svg {
   width: 1.25rem;
   height: 1.25rem;
@@ -537,4 +564,92 @@ svg {
   margin: 0;
   font-size: 0.875rem;
   color: var(--text-muted);
+}
+
+/* Dialogs: a translucent "glass" card. backdrop-filter blurs what's behind it. */
+.dialog {
+  width: min(100% - 2rem, 28rem);
+  max-height: min(100dvh - 2rem, 46rem);
+  padding: var(--space-5);
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialog[open] {
+  animation: dialog-in 0.35s var(--ease-out);
+}
+
+.dialog[open]::backdrop {
+  animation: fade-in 0.35s ease;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) var(--space-4) 0;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Keyboard shortcut list */
+.shortcuts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.shortcuts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.shortcuts dt {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.shortcuts dd {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 0.4rem;
 }
