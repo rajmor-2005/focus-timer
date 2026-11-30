@@ -3,7 +3,7 @@
 // timer.js does the maths, ui.js draws the page.
 import * as T from './timer.js';
 import { DEFAULT_SETTINGS } from './settings.js';
-import { renderTimer } from './ui.js';
+import { renderTimer, celebrate } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,7 +20,7 @@ function setTimer(next) {
 }
 
 function render(now = Date.now()) {
-  renderTimer(timer, T.getRemaining(timer, now));
+  renderTimer(timer, now, settings);
 }
 
 // While running, we refresh the screen 4 times a second. That's only for display:
@@ -43,6 +43,7 @@ function tick() {
 
 function completeSession() {
   setTimer(T.advance(timer, settings, { completed: true }));
+  celebrate();
 }
 
 // --- User actions --------------------------------------------------------

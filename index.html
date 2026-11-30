@@ -48,8 +48,13 @@
       <input id="task-input" type="text" placeholder="What are you working on?" maxlength="80" autocomplete="off">
     </div>
 
-    <section class="timer" aria-label="Timer">
-      <div class="readout">
+    <section id="timer" class="timer" aria-label="Timer">
+      <!-- The progress ring. r = 54 inside a 120×120 box; JS fills it by changing stroke-dashoffset. -->
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="ring-track" cx="60" cy="60" r="54"/>
+        <circle id="ring-progress" class="ring-progress" cx="60" cy="60" r="54"/>
+      </svg>
+      <div id="readout" class="readout">
         <span id="time" class="time" role="timer">25:00</span>
         <span id="status" class="status">Ready</span>
       </div>
@@ -66,9 +71,8 @@
     </div>
 
     <div class="session-meta">
-      <ol id="dots" class="dots" aria-label="0 of 4 focus sessions done before the long break">
-        <li class="dot"></li><li class="dot"></li><li class="dot"></li><li class="dot"></li>
-      </ol>
+      <!-- role="img" + aria-label: screen readers hear one sentence instead of four empty dots. -->
+      <div id="dots" class="dots" role="img" aria-label="0 of 4 focus sessions done before the long break"></div>
       <p id="today" class="today">Today · 0 sessions · 0 min focused</p>
     </div>
   </main>

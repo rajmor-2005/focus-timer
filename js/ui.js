@@ -1,16 +1,29 @@
 // UI: the only module that reads or writes the page for the timer.
 // app.js decides WHAT to show; this file decides HOW it appears.
-import { formatTime } from './timer.js';
+import { formatTime, getRemaining, getProgress } from './timer.js';
 
 export const MODE_LABELS = { focus: 'Focus', short: 'Short break', long: 'Long break' };
 
+// Length of the ring's circle (2πr with r = 54 in the SVG). Setting
+// stroke-dasharray to this makes one dash as long as the whole circle;
+// sliding it with stroke-dashoffset reveals the ring bit by bit.
+const RING_LENGTH = 2 * Math.PI * 54;
+const APP_TITLE = document.title;
+
 const root = document.documentElement;
 const els = {
+  timer: document.getElementById('timer'),
+  readout: document.getElementById('readout'),
   time: document.getElementById('time'),
   status: document.getElementById('status'),
+  ring: document.getElementById('ring-progress'),
+  dots: document.getElementById('dots'),
   startBtn: document.getElementById('start-btn'),
   modeButtons: document.querySelectorAll('.mode-btn'),
 };
+
+let lastMode = null;
+let lastRingOffset = null;
 
 // render() runs 4 times a second, so we only touch the page when something
 // actually changed. Writing identical values would still make the browser do work.
@@ -22,21 +35,70 @@ function setData(key, value) {
   if (root.dataset[key] !== value) root.dataset[key] = value;
 }
 
+function setAttr(el, name, value) {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
+/** Replay a CSS animation: remove the class, force the browser to notice, add it back. */
+function restartAnimation(el, className) {
+  el.classList.remove(className);
+  void el.offsetWidth; // reading layout "flushes" the removal
+  el.classList.add(className);
+}
+
 function statusText(timer) {
   if (timer.status === 'paused') return 'Paused';
   if (timer.status === 'idle') return 'Ready';
   return timer.mode === 'focus' ? 'Stay focused' : 'Take a breather';
 }
 
+function renderDots(timer, interval) {
+  if (els.dots.children.length !== interval) {
+    els.dots.replaceChildren(...Array.from({ length: interval }, () => {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      return dot;
+    }));
+  }
+  const done = Math.min(timer.cycleCount, interval);
+  [...els.dots.children].forEach((dot, i) => {
+    dot.classList.toggle('is-done', i < done);
+    dot.classList.toggle('is-current', timer.mode === 'focus' && i === done);
+  });
+  setAttr(els.dots, 'aria-label', `${done} of ${interval} focus sessions done before the long break`);
+}
+
 /** Draw the timer. The data-* attributes on <html> let CSS restyle per mode and status. */
-export function renderTimer(timer, remainingMs) {
+export function renderTimer(timer, now, settings) {
+  const time = formatTime(getRemaining(timer, now));
+
   setData('mode', timer.mode);
   setData('status', timer.status);
-  setText(els.time, formatTime(remainingMs));
+  setText(els.time, time);
   setText(els.status, statusText(timer));
   setText(els.startBtn, { idle: 'Start', running: 'Pause', paused: 'Resume' }[timer.status]);
-  for (const btn of els.modeButtons) {
-    const pressed = String(btn.dataset.mode === timer.mode);
-    if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
+  for (const btn of els.modeButtons) setAttr(btn, 'aria-pressed', String(btn.dataset.mode === timer.mode));
+
+  const offset = (RING_LENGTH * (1 - getProgress(timer, now))).toFixed(2);
+  if (offset !== lastRingOffset) {
+    els.ring.style.strokeDashoffset = offset;
+    lastRingOffset = offset;
   }
+
+  // The tab title shows the countdown, so you can see it from another tab.
+  const title = timer.status === 'idle'
+    ? APP_TITLE
+    : `${timer.status === 'paused' ? '⏸ ' : ''}${time} · ${MODE_LABELS[timer.mode]}`;
+  if (document.title !== title) document.title = title;
+
+  renderDots(timer, settings.longBreakInterval);
+
+  // A soft fade-in of the numbers whenever the mode changes (not on first load).
+  if (lastMode && lastMode !== timer.mode) restartAnimation(els.readout, 'is-entering');
+  lastMode = timer.mode;
+}
+
+/** A gentle "well done" pulse when a session finishes. */
+export function celebrate() {
+  restartAnimation(els.timer, 'is-celebrating');
 }
