@@ -20,7 +20,8 @@ export async function requestNotificationPermission() {
 
 export async function showNotification(title, body) {
   if (!supported || Notification.permission !== 'granted') return;
-  const options = { body, tag: 'focus-timer' }; // same tag = replace the old pop-up, don't stack
+  // Same tag = replace the previous pop-up instead of stacking them up.
+  const options = { body, tag: 'focus-timer', icon: 'icons/icon-192.png' };
   try {
     // On Android, pop-ups must come from the service worker (added in the PWA phase).
     const registration = await navigator.serviceWorker?.getRegistration();

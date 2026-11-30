@@ -281,6 +281,17 @@ setInterval(renderStats, 60_000);
 
 onSystemThemeChange(() => applyTheme(settings.theme));
 
+// Offline support + "install as an app". Service workers need a real web
+// address (https or localhost), so we skip this when opened as a file.
+// Registering after "load" keeps it from slowing down the first visit.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {
+      // No offline mode this time; the app itself still works.
+    });
+  });
+}
+
 // --- Start up ------------------------------------------------------------
 
 applyTheme(settings.theme);

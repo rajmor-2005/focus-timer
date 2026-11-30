@@ -7,7 +7,17 @@
   <meta name="description" content="Focus is a calm, minimal Pomodoro timer. Work in focused sessions, take real breaks and track your week. Works offline.">
   <meta name="theme-color" content="#141113">
   <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="Focus — Pomodoro Timer">
+  <meta property="og:description" content="A calm, minimal Pomodoro timer that works offline.">
+  <meta property="og:type" content="website">
+
+  <!-- App install + icons. All paths are relative (no leading "/") so the app
+       also works inside a subfolder like username.github.io/focus-timer/. -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Focus">
 
   <!-- Runs before anything is drawn, so a light-theme user (or a refresh during a
        break) never sees a flash of the wrong colors. Plain script, no modules. -->
@@ -27,7 +37,8 @@
        display=swap shows a fallback font right away instead of invisible text. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200..500&family=Space+Grotesk:wght@400..700&display=swap">
+  <!-- crossorigin lets the service worker save this file for offline use. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200..500&family=Space+Grotesk:wght@400..700&display=swap" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- type="module" lets our files use import/export. Modules wait for the HTML to be parsed, like "defer". -->
