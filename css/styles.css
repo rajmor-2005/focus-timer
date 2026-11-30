@@ -1,0 +1,381 @@
+/* ==========================================================================
+   Focus — styles
+   --------------------------------------------------------------------------
+   How this file is organised:
+   1. Design tokens  – every color, font, size and timing lives in a CSS
+                       variable ("custom property"), so the look of the whole
+                       app can change by changing a few values.
+   2. Base           – sensible defaults for the page.
+   3. Layout         – header, main column.
+   4. Components     – mode switch, task input, timer, buttons, dots.
+   ========================================================================== */
+
+
+/* 1. DESIGN TOKENS -------------------------------------------------------- */
+
+:root {
+  /* Fonts: a geometric sans for the UI, a monospaced font for the digits.
+     Each list ends with system fonts, used until the web fonts arrive. */
+  --font-ui: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Spacing scale. Using a fixed scale keeps gaps consistent everywhere. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shapes */
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-med: 300ms;
+  --dur-slow: 900ms;
+
+  /* Theme: dark (the default). color-scheme tells the browser to draw
+     scrollbars and form controls in dark style too. */
+  color-scheme: dark;
+  --text: #f5f1ee;
+  --text-muted: #a9a29e;
+  --surface: rgb(255 255 255 / 0.05);
+  --surface-strong: rgb(255 255 255 / 0.1);
+  --border: rgb(255 255 255 / 0.1);
+
+  /* Mode: Focus — deep warm ember on charcoal. */
+  --bg: #141113;
+  --accent: #ff7a59;
+  --accent-ink: #1a0f0b;   /* text drawn on top of the accent color */
+  --glow-1: #ff5a36;
+  --glow-2: #a8344c;
+}
+
+/* Mode: Short break — fresh teal / mint. */
+:root[data-mode="short"] {
+  --bg: #0f1615;
+  --accent: #3dd6b5;
+  --accent-ink: #062019;
+  --glow-1: #1fb89a;
+  --glow-2: #2a7fa8;
+}
+
+/* Mode: Long break — calm indigo / lavender. */
+:root[data-mode="long"] {
+  --bg: #121220;
+  --accent: #a99bff;
+  --accent-ink: #15112e;
+  --glow-1: #6f5cf0;
+  --glow-2: #b07ae6;
+}
+
+
+/* 2. BASE ------------------------------------------------------------------ */
+
+/* border-box makes width include padding and border, which is far easier to reason about. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh; /* dvh = the real visible height on phones (ignores the URL bar) */
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+}
+
+/* One consistent, clearly visible keyboard focus ring for every control.
+   :focus-visible only shows it for keyboard users, not on mouse clicks. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Hides content visually but keeps it readable for screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.noscript {
+  text-align: center;
+  color: var(--text-muted);
+}
+
+
+/* 3. LAYOUT ---------------------------------------------------------------- */
+
+.topbar {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--accent);
+}
+
+/* The main column: everything centered, with generous breathing room. */
+.app {
+  flex: 1;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-4) var(--space-7);
+}
+
+
+/* 4. COMPONENTS ------------------------------------------------------------ */
+
+/* Mode switch: a pill-shaped segmented control. */
+.modes {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.mode-btn {
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-med), background-color var(--dur-med);
+}
+
+.mode-btn:hover {
+  color: var(--text);
+}
+
+.mode-btn[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+/* Task input: quiet and borderless until you use it. */
+.task {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.task input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: 1rem;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  transition: border-color var(--dur-med);
+}
+
+.task input::placeholder {
+  color: var(--text-muted);
+}
+
+.task input:hover,
+.task input:focus {
+  border-bottom-color: var(--accent);
+}
+
+/* The timer is the hero: a big square that the progress ring will wrap. */
+.timer {
+  position: relative;
+  width: min(78vw, 26rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-weight: 300;
+  font-size: clamp(3.5rem, 16vw, 6.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  /* Every digit gets the same width, so the numbers don't wiggle as they change. */
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    background-color var(--dur-med),
+    color var(--dur-med);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+/* A tiny "press" makes the button feel physical. */
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  min-width: 9.5rem;
+  height: 3.5rem;
+  padding: 0 var(--space-6);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 10px 28px -10px var(--accent);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 14px 34px -8px var(--accent);
+}
+
+.btn-icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.btn-icon:hover {
+  background: var(--surface-strong);
+}
+
+.btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Session dots + today's numbers */
+.session-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--surface-strong);
+}
+
+.today {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}

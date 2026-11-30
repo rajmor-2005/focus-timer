@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-mode="focus">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Focus — Pomodoro Timer</title>
+  <meta name="description" content="Focus is a calm, minimal Pomodoro timer. Work in focused sessions, take real breaks and track your week. Works offline.">
+  <meta name="theme-color" content="#141113">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+
+  <!-- Fonts. "preconnect" opens the connection to Google early so the text appears sooner.
+       display=swap shows a fallback font right away instead of invisible text. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200..500&family=Space+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Soft animated glow behind everything. Purely decorative, so screen readers skip it. -->
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"/>
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                stroke-dasharray="37.7 50.3" transform="rotate(-90 12 12)"/>
+      </svg>
+      <span>Focus</span>
+    </div>
+  </header>
+
+  <main id="main" class="app">
+    <!-- A page should have one h1. It's visually hidden because the big timer speaks for itself. -->
+    <h1 class="visually-hidden">Focus — Pomodoro timer</h1>
+
+    <div class="modes" role="group" aria-label="Timer mode">
+      <button type="button" class="mode-btn" data-mode="focus" aria-pressed="true">Focus</button>
+      <button type="button" class="mode-btn" data-mode="short" aria-pressed="false">Short break</button>
+      <button type="button" class="mode-btn" data-mode="long" aria-pressed="false">Long break</button>
+    </div>
+
+    <div class="task">
+      <label for="task-input" class="visually-hidden">What are you working on?</label>
+      <input id="task-input" type="text" placeholder="What are you working on?" maxlength="80" autocomplete="off">
+    </div>
+
+    <section class="timer" aria-label="Timer">
+      <div class="readout">
+        <span id="time" class="time" role="timer">25:00</span>
+        <span id="status" class="status">Ready</span>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button type="button" id="reset-btn" class="btn btn-icon" aria-label="Reset timer" title="Reset (R)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+      </button>
+      <button type="button" id="start-btn" class="btn btn-primary">Start</button>
+      <button type="button" id="skip-btn" class="btn btn-icon" aria-label="Skip to next session" title="Skip (S)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5v13l9.5-6.5z"/><path d="M18.5 5.5v13"/></svg>
+      </button>
+    </div>
+
+    <div class="session-meta">
+      <ol id="dots" class="dots" aria-label="0 of 4 focus sessions done before the long break">
+        <li class="dot"></li><li class="dot"></li><li class="dot"></li><li class="dot"></li>
+      </ol>
+      <p id="today" class="today">Today · 0 sessions · 0 min focused</p>
+    </div>
+  </main>
+
+  <noscript><p class="noscript">Focus needs JavaScript to run the timer.</p></noscript>
+</body>
+</html>
