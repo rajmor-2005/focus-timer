@@ -61,8 +61,8 @@
   --surface: rgb(255 255 255 / 0.05);
   --surface-strong: rgb(255 255 255 / 0.1);
   --border: rgb(255 255 255 / 0.1);
-  --panel: rgb(30 27 31 / 0.72);  /* translucent "glass" behind dialogs */
-  --scrim: rgb(0 0 0 / 0.45);     /* dims the page behind an open dialog */
+  --panel: rgb(30 27 31 / 0.86);  /* translucent "glass" behind dialogs */
+  --scrim: rgb(0 0 0 / 0.55);     /* dims the page behind an open dialog */
   --shadow: 0 24px 60px -12px rgb(0 0 0 / 0.6);
 
   /* Mode: Focus — deep warm ember on charcoal. */
@@ -570,7 +570,7 @@ svg {
 .dialog {
   width: min(100% - 2rem, 28rem);
   max-height: min(100dvh - 2rem, 46rem);
-  padding: var(--space-5);
+  padding: clamp(var(--space-4), 5vw, var(--space-5));
   overflow-y: auto;
   color: var(--text);
   background: var(--panel);
@@ -614,6 +614,120 @@ svg {
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/* Settings form */
+.settings-group {
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  border: 0;
+}
+
+.settings-group legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.number-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.number-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.875rem;
+}
+
+.dialog input[type="number"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.row-control input[type="number"] {
+  width: 4.5rem;
+}
+
+/* One setting per row: label on the left, control on the right. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3rem;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.number-grid + .row,
+legend + .row {
+  border-top: 0;
+}
+
+.row-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.unit {
+  min-width: 2.75rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.dialog input[type="range"] {
+  width: 8.5rem;
+  accent-color: var(--accent);
+}
+
+/* On/off switch built from a normal checkbox. The knob is a background
+   circle that slides by moving its background-position. */
+.switch {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.625rem;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-color: var(--surface-strong);
+  background-image: radial-gradient(circle, var(--text) 0 0.55rem, transparent calc(0.55rem + 1px));
+  background-size: 1.5rem 1.5rem;
+  background-position: 1px center;
+  background-repeat: no-repeat;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-med), background-position var(--dur-med) var(--ease-out);
+}
+
+.switch:checked {
+  background-color: var(--accent);
+  background-image: radial-gradient(circle, var(--accent-ink) 0 0.55rem, transparent calc(0.55rem + 1px));
+  background-position: calc(100% - 1px) center;
+  border-color: transparent;
+}
+
+.hint {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.btn-block {
+  width: 100%;
 }
 
 /* Keyboard shortcut list */

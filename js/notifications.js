@@ -3,6 +3,11 @@
 
 const supported = 'Notification' in window;
 
+/** 'granted' | 'denied' | 'default' (not asked yet) | 'unsupported' */
+export function notificationPermission() {
+  return supported ? Notification.permission : 'unsupported';
+}
+
 /** Ask for permission, but only if the user hasn't decided yet. */
 export async function requestNotificationPermission() {
   if (!supported || Notification.permission !== 'default') return;

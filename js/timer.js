@@ -91,6 +91,23 @@ export function advance(timer, settings, { completed }) {
   return switchMode({ ...timer, cycleCount }, next, settings);
 }
 
+/**
+ * Check a timer loaded from storage. Returns a clean copy, or null if
+ * anything looks wrong. Then the app starts fresh instead of crashing.
+ */
+export function sanitizeTimer(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const { mode, status, durationMs, remainingMs, endsAt, cycleCount } = raw;
+  const valid =
+    MODES.includes(mode) &&
+    ['idle', 'running', 'paused'].includes(status) &&
+    Number.isFinite(durationMs) && durationMs > 0 &&
+    Number.isFinite(remainingMs) && remainingMs >= 0 && remainingMs <= durationMs &&
+    Number.isInteger(cycleCount) && cycleCount >= 0 &&
+    (status === 'running' ? Number.isFinite(endsAt) : endsAt === null);
+  return valid ? { mode, status, durationMs, remainingMs, endsAt, cycleCount } : null;
+}
+
 /** 1_499_000 ms → "25:00". Rounds UP, so the display hits 00:00 exactly when time is up. */
 export function formatTime(ms) {
   const totalSeconds = Math.ceil(Math.max(0, ms) / 1000);

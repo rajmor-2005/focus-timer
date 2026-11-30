@@ -40,6 +40,9 @@
       <button type="button" id="help-btn" class="btn btn-ghost" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>
       </button>
+      <button type="button" id="settings-btn" class="btn btn-ghost" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
     </div>
   </header>
 
@@ -104,6 +107,66 @@
       <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close a panel</dd></div>
     </dl>
+  </dialog>
+
+  <!-- Settings apply as soon as you change them. method="dialog" makes "Done" close the dialog. -->
+  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-header">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" class="btn btn-ghost" data-close aria-label="Close settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <fieldset class="settings-group">
+        <legend>Timer (minutes)</legend>
+        <div class="number-grid">
+          <div class="number-field">
+            <label for="s-focus">Focus</label>
+            <input id="s-focus" name="focusMin" type="number" min="1" max="120" step="1" inputmode="numeric">
+          </div>
+          <div class="number-field">
+            <label for="s-short">Short break</label>
+            <input id="s-short" name="shortMin" type="number" min="1" max="60" step="1" inputmode="numeric">
+          </div>
+          <div class="number-field">
+            <label for="s-long">Long break</label>
+            <input id="s-long" name="longMin" type="number" min="1" max="60" step="1" inputmode="numeric">
+          </div>
+        </div>
+        <div class="row">
+          <label for="s-interval">Long break after</label>
+          <span class="row-control">
+            <input id="s-interval" name="longBreakInterval" type="number" min="2" max="10" step="1" inputmode="numeric" aria-describedby="s-interval-unit">
+            <span id="s-interval-unit" class="unit">sessions</span>
+          </span>
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>Flow</legend>
+        <label class="row">Auto-start breaks <input class="switch" name="autoStartBreaks" type="checkbox" role="switch"></label>
+        <label class="row">Auto-start focus <input class="switch" name="autoStartFocus" type="checkbox" role="switch"></label>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>Sound &amp; alerts</legend>
+        <label class="row">Sound effects <input class="switch" name="sound" type="checkbox" role="switch"></label>
+        <label class="row">Ticking sound <input class="switch" name="tick" type="checkbox" role="switch"></label>
+        <div class="row">
+          <label for="s-volume">Volume</label>
+          <span class="row-control">
+            <input id="s-volume" name="volume" type="range" min="0" max="100" step="5">
+            <output id="volume-output" for="s-volume" class="unit">60%</output>
+          </span>
+        </div>
+        <label class="row">Notifications <input class="switch" name="notifications" type="checkbox" role="switch" aria-describedby="notify-hint"></label>
+        <p id="notify-hint" class="hint" hidden></p>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary btn-block">Done</button>
+    </form>
   </dialog>
 
   <!-- Screen readers read changes to this hidden text aloud ("polite" = when they're free).

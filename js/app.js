@@ -1,25 +1,32 @@
 // App: the conductor. It holds the current state, reacts to clicks and keys,
 // and tells the other modules what to do. The logic itself lives elsewhere:
-// timer.js does the maths, ui.js draws the page, audio.js makes sounds.
+// timer.js does the maths, ui.js draws the page, audio.js makes sounds,
+// storage.js remembers things between visits.
 import * as T from './timer.js';
-import { DEFAULT_SETTINGS } from './settings.js';
+import { sanitizeSettings, fillForm, readForm } from './settings.js';
+import { load, save } from './storage.js';
 import { renderTimer, renderSound, celebrate, announce, closeOnBackdropClick, MODE_LABELS } from './ui.js';
 import { unlockAudio, playChime, playTick } from './audio.js';
-import { requestNotificationPermission, showNotification } from './notifications.js';
+import { notificationPermission, requestNotificationPermission, showNotification } from './notifications.js';
 
 const $ = (id) => document.getElementById(id);
 
-let settings = { ...DEFAULT_SETTINGS };
-let timer = T.createTimer(settings);
+// --- State (restored from the last visit when possible) --------------------
+
+let settings = sanitizeSettings(load('settings', null));
+let timer = T.sanitizeTimer(load('timer', null)) ?? T.createTimer(settings);
+// A timer that hasn't started yet should use the current durations.
+if (timer.status === 'idle') timer = T.reset(timer, settings);
+
 let tickInterval = null;
 let endTimeout = null;
-let lastSecond = null;          // for the optional tick sound
-let askedForNotifications = false;
+let lastSecond = null; // for the optional tick sound
 
-/** Every state change goes through here, so scheduling and drawing never get out of sync. */
+/** Every state change goes through here, so saving, scheduling and drawing never get out of sync. */
 function setTimer(next) {
   timer = next;
   lastSecond = null;
+  save('timer', timer);
   schedule();
   render();
 }
@@ -64,9 +71,17 @@ function completionMessage(finishedMode, next) {
   };
 }
 
-function completeSession() {
+/**
+ * A session reached 00:00.
+ * quiet = true when it finished while the page was closed: we still move on,
+ * but we don't chime or auto-start for something that happened a while ago.
+ */
+function completeSession({ quiet = false } = {}) {
   const finishedMode = timer.mode;
-  setTimer(T.advance(timer, settings, { completed: true }));
+  const next = T.advance(timer, settings, { completed: true });
+  const autoStart = next.mode === 'focus' ? settings.autoStartFocus : settings.autoStartBreaks;
+  setTimer(autoStart && !quiet ? T.start(next, Date.now()) : next);
+  if (quiet) return;
 
   const { title, body } = completionMessage(finishedMode, timer);
   celebrate();
@@ -83,10 +98,10 @@ function announceMode() {
 
 function toggleStart() {
   unlockAudio(); // a click is our chance to get permission to play sound later
-  // Ask for notifications politely: only the first time you press Start, not on page load.
-  if (settings.notifications && !askedForNotifications) {
-    askedForNotifications = true;
-    requestNotificationPermission();
+  // Ask for notifications politely: only the first time you ever press Start, not on page load.
+  if (settings.notifications && !load('askedNotifications', false)) {
+    save('askedNotifications', true);
+    requestNotificationPermission().then(renderNotificationHint);
   }
   const now = Date.now();
   setTimer(timer.status === 'running' ? T.pause(timer, now) : T.start(timer, now));
@@ -107,11 +122,64 @@ function switchMode(mode) {
   announceMode();
 }
 
-function toggleSound() {
-  settings = { ...settings, sound: !settings.sound };
-  if (settings.sound) unlockAudio();
+function applySettings(next) {
+  const turnedOnNotifications = next.notifications && !settings.notifications;
+  settings = next;
+  save('settings', settings);
+
+  // A running or paused session keeps its length (no sudden jumps);
+  // an idle one picks up new durations right away.
+  if (timer.status === 'idle') setTimer(T.reset(timer, settings));
+  else render();
+
   renderSound(settings);
+  if (settings.sound) unlockAudio();
+  // Switching notifications on is a clear "yes", so it's a polite moment to ask.
+  if (turnedOnNotifications) requestNotificationPermission().then(renderNotificationHint);
+  renderNotificationHint();
 }
+
+function toggleSound() {
+  applySettings({ ...settings, sound: !settings.sound });
+}
+
+// --- Settings panel ------------------------------------------------------
+
+const settingsDialog = $('settings-dialog');
+const settingsForm = $('settings-form');
+
+function renderVolume() {
+  $('volume-output').value = `${settingsForm.elements.volume.value}%`;
+}
+
+function renderNotificationHint() {
+  const hint = $('notify-hint');
+  const permission = notificationPermission();
+  hint.hidden = !settings.notifications || (permission !== 'denied' && permission !== 'unsupported');
+  hint.textContent = permission === 'unsupported'
+    ? 'This browser doesn’t support notifications.'
+    : 'Notifications are blocked. You can allow them in your browser’s site settings.';
+}
+
+function openSettings() {
+  fillForm(settingsForm, settings);
+  renderVolume();
+  renderNotificationHint();
+  settingsDialog.showModal();
+}
+
+function saveSettingsForm() {
+  applySettings(readForm(settingsForm, settings));
+  fillForm(settingsForm, settings); // show the cleaned-up values (e.g. 0 → 1)
+  renderVolume();
+}
+
+// "change" fires when a field is committed (blur, Enter, toggle, slider released).
+settingsForm.addEventListener('change', saveSettingsForm);
+settingsForm.addEventListener('input', renderVolume);
+settingsDialog.addEventListener('close', saveSettingsForm);
+closeOnBackdropClick(settingsDialog);
+$('settings-btn').addEventListener('click', openSettings);
 
 // --- Wiring --------------------------------------------------------------
 
@@ -127,9 +195,13 @@ const shortcutsDialog = $('shortcuts-dialog');
 closeOnBackdropClick(shortcutsDialog);
 $('help-btn').addEventListener('click', () => shortcutsDialog.showModal());
 
+const taskInput = $('task-input');
+const savedTask = load('task', '');
+taskInput.value = typeof savedTask === 'string' ? savedTask : '';
+taskInput.addEventListener('input', () => save('task', taskInput.value));
 // Enter or Esc in the task box hands the keyboard back to the shortcuts.
-$('task-input').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur();
+taskInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === 'Escape') taskInput.blur();
 });
 
 const SHORTCUTS = {
@@ -159,10 +231,21 @@ document.addEventListener('keydown', (event) => {
   action();
 });
 
+// Browsers only allow sound after an interaction. After a refresh with a
+// running timer, the first click anywhere re-enables the end chime.
+document.addEventListener('pointerdown', unlockAudio);
+
 // Coming back to the tab? Update right away instead of waiting for the next tick.
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tick();
 });
 
+// --- Start up ------------------------------------------------------------
+
 renderSound(settings);
-render();
+if (T.isFinished(timer, Date.now())) {
+  completeSession({ quiet: true }); // it ended while the page was closed
+} else {
+  schedule(); // resume a running timer after a refresh
+  render();
+}
