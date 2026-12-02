@@ -2,9 +2,9 @@
 
 A calm, minimal Pomodoro timer that keeps exact time, remembers your progress and works offline. Built with plain HTML, CSS and JavaScript.
 
-**Live demo:** https://YOUR-USERNAME.github.io/focus-timer/ <!-- replace YOUR-USERNAME after deploying -->
+**Live demo:** [rajmor-2005.github.io/focus-timer](https://rajmor-2005.github.io/focus-timer/)
 
-> 📸 **Screenshot:** _add a screenshot here (e.g. save one as `docs/screenshot.png` and link it with `![Focus timer](docs/screenshot.png)`)._
+[![Focus timer mid-session: a coral progress ring around the countdown, the task "Write the project report" above it, and two of four session dots filled](docs/screenshot.png)](https://rajmor-2005.github.io/focus-timer/)
 
 ---
 
@@ -44,7 +44,7 @@ ES modules and service workers need a real web server (browsers block them on `f
 
 ```bash
 # 1. Get the code
-git clone https://github.com/YOUR-USERNAME/focus-timer.git
+git clone https://github.com/rajmor-2005/focus-timer.git
 cd focus-timer
 
 # 2. Serve it (needs Node.js)
